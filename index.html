@@ -62,7 +62,6 @@
         .step-box { background: #3b3735; padding: 10px 12px; border-radius: 4px; margin-top: 8px; border-left: 3px solid #b87a56; font-size: 0.85rem; color: #e8e2dc; }
         .step-box ol { margin: 6px 0 0 0; padding-left: 20px; }
         .step-box li { margin-bottom: 8px; }
-        .badge-num { display: inline-block; background: #272524; color: #f0eae1; border: 1px solid #6c625c; padding: 1px 6px; border-radius: 3px; font-family: monospace; font-size: 0.8rem; }
         
         /* 折りたたみ用スタイル */
         details { background: #3b3735; padding: 8px 10px; border-radius: 4px; margin-top: 6px; border-left: 3px solid #6a7c91; }
@@ -140,24 +139,25 @@
         <input type="text" id="worldPath" placeholder="ここに「パスのコピー」した内容を貼り付け（Ctrl + V）" oninput="generateScript()">
         
         <div class="step-box">
-            <strong>💡 迷わずたどり着ける！ワールドパスのコピー手順</strong>
+            <strong>💡 ワールドパスの取り方（4ステップ）</strong>
             <ol>
                 <li>
-                    <strong>下の「📋 パスをコピー」ボタンを押して、<code>Win + R</code> ＞ 貼り付け（<code>Ctrl + V</code>）＞ <code>Enter</code>：</strong>
+                    <strong>ボタンを押してコピーし、<code>Win + R</code> ＞ 貼り付け（<code>Ctrl + V</code>）＞ <code>Enter</code></strong>
                     <div class="path-copy-bar">
                         <span class="path-copy-text" id="baseWorldsPath">%appdata%\Minecraft Bedrock\Users</span>
                         <button type="button" class="btn-copy" onclick="copyBasePath()">📋 パスをコピー</button>
                     </div>
                 </li>
                 <li>
-                    <strong>どのフォルダを開くか選ぶ：</strong><br>
-                    <code>Users</code> の中に <span class="badge-num">15602162958928671197</span> のような<strong>数字フォルダ</strong>と <strong><code>Shared</code></strong> フォルダがあります。<br>
-                    ・<strong>まずは数字フォルダ</strong>を開き、<code>games\com.mojang\minecraftWorlds</code> を確認してください。<br>
-                    ・ワールドが見つからなければ、<strong><code>Shared</code></strong> 側を開いて <code>games\com.mojang\minecraftWorlds</code> を確認してください。
+                    <strong>自分の数字フォルダを開く</strong><br>
+                    ※ ワールドがなければ <strong><code>Shared</code></strong> を開いてください。
                 </li>
                 <li>
-                    <strong>ワールドフォルダを「Shift + 右クリック」＞「パスのコピー」して上の欄に貼り付け：</strong><br>
-                    「更新日時」で並べると直前に遊んだワールドが探しやすくなります（迷ったらフォルダ内の <code>levelname.txt</code> でワールド名を確認）。フォルダの中を開かず、<strong>フォルダそのもの</strong>をコピーして上の欄に貼り付けてください。
+                    <strong><code>games</code> ＞ <code>com.mojang</code> ＞ <code>minecraftWorlds</code> の順に進む</strong>
+                </li>
+                <li>
+                    <strong>ワールドフォルダを「Shift + 右クリック」＞「パスのコピー」</strong><br>
+                    ※ フォルダを開かず、そのまま上の欄に貼り付け（<code>Ctrl + V</code>）してください（直前に遊んだワールドは「更新日時」で見つけやすくなります）。
                 </li>
             </ol>
         </div>
