@@ -2,59 +2,103 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BedrockSafeKeep - マイクラ統合版 自動バックアップ作成ツール</title>
-    <link rel="icon" href="icon.png" type="image/png">
+    <title>BedrockSafeKeep</title>
     <style>
-        body { font-family: sans-serif; max-width: 650px; margin: 15px auto; padding: 15px; background: #322f2d; color: #e8e2dc; line-height: 1.6; }
-        
-        /* ヘッダーエリア */
-        .header-container { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #5c5450; padding-bottom: 8px; margin-bottom: 12px; gap: 10px; }
-        .title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
-        .app-icon { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
-        h1 { font-size: 1.15rem; color: #f5f0eb; margin: 0; line-height: 1.3; }
-        .help-btn { background: #5c5450; color: #f0eae1; border: none; padding: 6px 12px; font-size: 0.85rem; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap; transition: background 0.2s; }
-        .help-btn:hover { background: #6e645f; }
+        body { font-family: sans-serif; max-width: 650px; margin: 20px auto; padding: 15px; background: #322f2d; color: #e8e2dc; line-height: 1.6; }
+        input, textarea { width: 100%; box-sizing: border-box; padding: 8px; margin: 6px 0 12px; background: #272524; color: #e8e2dc; border: 1px solid #6b625d; border-radius: 4px; }
+        textarea { height: 140px; font-family: monospace; }
+        button { background: #6b8268; color: #fff; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 8px; margin-bottom: 8px; }
+        .box { background: #3b3735; padding: 10px 12px; border-radius: 4px; margin-bottom: 14px; }
+        code { background: #272524; padding: 2px 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>BedrockSafeKeep（統合版 自動バックアップ作成ツール）</h1>
+    <p>マイクラ統合版のワールドを定期バックアップする <code>.bat</code> ファイルを作ります。</p>
 
-        p { margin: 8px 0; color: #d1c9bd; font-size: 0.95rem; }
-        .form-group { margin-bottom: 16px; }
-        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.95rem; color: #f0eae1; }
-        
-        input[type="text"], input[type="number"] { 
-            width: 100%; 
-            padding: 9px 12px; 
-            box-sizing: border-box; 
-            border: 2px solid #b87a56; 
-            border-radius: 6px; 
-            font-size: 0.95rem; 
-            background: #272524; 
-            color: #e8e2dc; 
-        }
-        input[type="text"]:focus, input[type="number"]:focus { 
-            outline: none; 
-            border-color: #e09f8c; 
-        }
+    <div class="box">
+        <strong>ワールドフォルダの探し方</strong><br>
+        1. 下のパスをコピーし、<code>Win + R</code> を押して貼り付け → <code>Enter</code><br>
+        <code>%appdata%\Minecraft Bedrock\Users</code><br>
+        2. 対象ワールドのフォルダを <strong>Shift + 右クリック ＞ パスのコピー</strong> して下に貼り付け
+    </div>
 
-        small { color: #b8afa6; display: block; margin-top: 4px; font-size: 0.85rem; }
-        textarea { width: 100%; height: 150px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
-        .btn-container { display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap; }
-        button { background: #6b8268; color: white; border: none; padding: 8px 14px; font-size: 0.9rem; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
-        button:hover { background: #5a6f57; }
-        .btn-blue { background: #6a7c91; }
-        .btn-blue:hover { background: #58697d; }
-        .btn-mini { background: #b87a56; color: #fff; padding: 4px 10px; font-size: 0.8rem; border-radius: 4px; margin-left: 6px; vertical-align: middle; flex-shrink: 0; }
-        .btn-mini:hover { background: #9e6544; }
-        
-        .preview-box { background: #272524; padding: 6px 10px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #d1c9bd; margin-top: 6px; border: 1px dashed #5c5450; word-break: break-all; }
-        .path-copy-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #272524; padding: 6px 8px; border-radius: 4px; margin: 6px 0; border: 1px solid #5c5450; }
-        .path-copy-text { font-family: monospace; font-size: 0.82rem; color: #9cb8d9; overflow-x: auto; white-space: nowrap; }
-        
-        /* モーダル用スタイル */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 100; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; }
-        .modal-content { background: #272524; border: 1px solid #5c5450; border-radius: 8px; max-width: 550px; width: 100%; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); position: relative; max-height: 90vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #5c5450; padding-bottom: 8px; margin-bottom: 12px; }
-        .modal-header h3 { margin: 0; color: #f5f0eb; font-size: 1.1rem; }
-        
-        .modal-body h4 { color: #f0eae1; margin: 14px 0 6px 0; font-size: 0.92rem; border-bottom: 1px solid #5c5450; padding-bottom: 3px; }
-        .modal-body h4:first-child { margin-top: 0; }
-        .modal-body ul { padding-left: 20px; margin: 0 0 10px 0; color: #d1c9bd; font-size: 0.85rem; line-height: 1.5;
+    <label for="worldPath">① バックアップするワールドフォルダのパス</label>
+    <input type="text" id="worldPath" placeholder="ここにパスを貼り付け（Ctrl + V）" oninput="makeBat()">
+
+    <label for="dest">② 保存先フォルダ</label>
+    <input type="text" id="dest" value="%USERPROFILE%\Desktop\MinecraftBedrockBackup" oninput="makeBat()">
+
+    <label for="interval">③ バックアップ間隔（分）</label>
+    <input type="number" id="interval" value="30" min="1" oninput="makeBat()">
+
+    <div>
+        <button type="button" onclick="downloadBat()">batファイルをダウンロード</button>
+        <button type="button" onclick="copyBat()">コードをコピー</button>
+    </div>
+
+    <label for="out">生成されたバッチコード</label>
+    <textarea id="out" readonly></textarea>
+
+    <script>
+        function cleanPath(v) {
+            return (v || '').trim().replace(/^"+|"+$/g, '').replace(/[\\/]+$/, '');
+        }
+        function folderName(p) {
+            const parts = p.split(/[\\/]/);
+            return parts[parts.length - 1] || 'BedrockWorld';
+        }
+        function makeBat() {
+            const src = cleanPath(document.getElementById('worldPath').value) || '%appdata%\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang\\minecraftWorlds\\WorldFolderId';
+            const dst = cleanPath(document.getElementById('dest').value) || '%USERPROFILE%\\Desktop\\MinecraftBedrockBackup';
+            const mins = Math.max(1, parseInt(document.getElementById('interval').value, 10) || 30);
+            const name = folderName(src);
+            const psSrc = src.replace(/'/g, "''");
+            const psDst = dst.replace(/'/g, "''");
+
+            const bat = [
+                '@echo off',
+                'chcp 65001 >nul',
+                'setlocal enabledelayedexpansion',
+                'set "PROC_NAME=Minecraft.Windows.exe"',
+                'set "SOURCE=' + src + '"',
+                'set "DEST=' + dst + '"',
+                'set "INTERVAL=' + mins + '"',
+                'set "WORLD_FOLDER=' + name + '"',
+                ':WAIT',
+                'tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul',
+                'if errorlevel 1 (timeout /t 2 /nobreak >nul & goto WAIT)',
+                ':LOOP',
+                'tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul',
+                'if errorlevel 1 exit',
+                'for /f "usebackq" %%i in (`powershell -NoProfile -Command "Get-Date -Format \'yyyy-MM-dd_HH-mm-ss\'"`) do set "TS=%%i"',
+                'powershell -NoProfile -Command "$s=[Environment]::ExpandEnvironmentVariables(\'' + psSrc + '\');$d=[Environment]::ExpandEnvironmentVariables(\'' + psDst + '\\%TS%\\%WORLD_FOLDER%\');New-Item -ItemType Directory -Force -Path $d|Out-Null;Copy-Item -LiteralPath (Join-Path $s \'*\') -Destination $d -Recurse -Force -ErrorAction SilentlyContinue"',
+                'powershell -NoProfile -Command "$b=[Environment]::ExpandEnvironmentVariables(\'' + psDst + '\');if(Test-Path -LiteralPath $b){$g=Get-ChildItem -LiteralPath $b -Directory|Sort-Object Name;if($g.Count -gt 3){$g[0..($g.Count-4)]|Remove-Item -Recurse -Force}}"',
+                'set /a "SEC=%INTERVAL%*60"',
+                'for /l %%n in (1,1,!SEC!) do (timeout /t 1 /nobreak >nul & tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul & if errorlevel 1 exit)',
+                'goto LOOP'
+            ].join('\r\n');
+
+            document.getElementById('out').value = bat;
+        }
+        function copyBat() {
+            const el = document.getElementById('out');
+            el.select();
+            document.execCommand('copy');
+            alert('コピーしました');
+        }
+        function downloadBat() {
+            makeBat();
+            const text = document.getElementById('out').value;
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, text], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'backup_bedrock.bat';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+        makeBat();
+    </script>
+</body>
+</html>
