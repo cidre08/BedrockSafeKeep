@@ -222,4 +222,273 @@
             const inputs = document.querySelectorAll('.world-path-input');
             inputs.forEach((input, index) => {
                 input.placeholder = index === 0
-                    ? 'ワールド1のパスを貼り付け
+                    ? 'ワールド1のパスを貼り付け（Ctrl + V）'
+                    : `ワールド${index + 1}のパスを貼り付け（空欄ならスキップ）`;
+            });
+        }
+
+        function addWorldRow() {
+            const list = document.getElementById('worldList');
+            const row = document.createElement('div');
+            row.className = 'world-row';
+            row.innerHTML = `
+                <input type="text" class="world-path-input" oninput="generateScript()">
+                <button type="button" class="btn-remove" onclick="removeWorldRow(this)" title="削除">✕</button>
+            `;
+            list.appendChild(row);
+            renumberPlaceholders();
+            generateScript();
+        }
+
+        function removeWorldRow(btn) {
+            const rows = document.querySelectorAll('.world-row');
+            if (rows.length <= 1) {
+                rows[0].querySelector('input').value = '';
+            } else {
+                btn.parentElement.remove();
+            }
+            renumberPlaceholders();
+            generateScript();
+        }
+
+        function fallbackCopyText(text) {
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.setAttribute('readonly', '');
+            tempArea.style.position = 'fixed';
+            tempArea.style.top = '-9999px';
+            tempArea.style.left = '-9999px';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            tempArea.setSelectionRange(0, tempArea.value.length);
+
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                copied = false;
+            }
+            document.body.removeChild(tempArea);
+            return copied;
+        }
+
+        function copyText(text, successMessage) {
+            if (!text) return;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert(successMessage);
+                }).catch(() => {
+                    if (fallbackCopyText(text)) {
+                        alert(successMessage);
+                    } else {
+                        prompt('自動コピーできなかったため、以下をコピー（Ctrl+C）してください：', text);
+                    }
+                });
+            } else {
+                if (fallbackCopyText(text)) {
+                    alert(successMessage);
+                } else {
+                    prompt('自動コピーできなかったため、以下をコピー（Ctrl+C）してください：', text);
+                }
+            }
+        }
+
+        function copyBasePath() {
+            const pathText = document.getElementById('baseWorldsPath').textContent.trim();
+            copyText(
+                pathText,
+                'Usersフォルダを開くパスをコピーしました！\nキーボードの「Windowsキー + R」を押して貼り付け（Ctrl+V）＞ Enter を押してください。'
+            );
+        }
+
+        function cleanPathInput(str) {
+            return (str || '').trim().replace(/^"+|"+$/g, '').replace(/[\\/]+$/, '');
+        }
+
+        function getFolderName(pathStr) {
+            const parts = cleanPathInput(pathStr).split(/[\\/]/);
+            const last = parts[parts.length - 1];
+            return last || 'BedrockWorld';
+        }
+
+        function escapeForPsSingleQuote(str) {
+            return str.replace(/'/g, "''");
+        }
+
+        function updatePreview(rawPaths) {
+            const previewList = document.getElementById('pathPreviewList');
+            previewList.innerHTML = '';
+            document.getElementById('worldCount').textContent = rawPaths.length;
+
+            if (rawPaths.length === 0) {
+                const li = document.createElement('li');
+                li.style.color = '#b8afa6';
+                li.style.fontWeight = 'normal';
+                li.textContent = '（未入力：サンプルパスでコードを生成中）';
+                previewList.appendChild(li);
+                return;
+            }
+
+            rawPaths.forEach(p => {
+                const li = document.createElement('li');
+                li.textContent = p;
+                previewList.appendChild(li);
+            });
+        }
+
+        function buildTargets(paths) {
+            const usedNames = new Map();
+            return paths.map(src => {
+                const baseName = getFolderName(src);
+                const count = (usedNames.get(baseName) || 0) + 1;
+                usedNames.set(baseName, count);
+                return {
+                    src,
+                    folderName: count === 1 ? baseName : `${baseName}_${count}`
+                };
+            });
+        }
+
+        function generateScript() {
+            const inputs = document.querySelectorAll('.world-path-input');
+            const rawPaths = [];
+            inputs.forEach(input => {
+                const cleaned = cleanPathInput(input.value);
+                if (cleaned) rawPaths.push(cleaned);
+            });
+
+            const effectivePaths = rawPaths.length > 0
+                ? rawPaths
+                : [
+                    '%appdata%\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang\\minecraftWorlds\\WorldFolder1',
+                    '%appdata%\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang\\minecraftWorlds\\WorldFolder2'
+                ];
+
+            const dest = cleanPathInput(document.getElementById('dest').value) || '%~dp0MinecraftBedrockBackup';
+            const intervalVal = parseInt(document.getElementById('interval').value, 10);
+            const interval = Number.isFinite(intervalVal) && intervalVal >= 1 ? intervalVal : 30;
+
+            updatePreview(rawPaths);
+
+            const targets = buildTargets(effectivePaths);
+            const psDest = escapeForPsSingleQuote(dest);
+
+            const copyLines = targets.map((t, idx) => {
+                const psSrc = escapeForPsSingleQuote(t.src);
+                const psFolder = escapeForPsSingleQuote(t.folderName);
+                return [
+                    `echo [INFO] Copying (${idx + 1}/${targets.length}): ${t.src}`,
+                    `powershell -NoProfile -Command "$src = [Environment]::ExpandEnvironmentVariables('${psSrc}'); $dst = [Environment]::ExpandEnvironmentVariables('${psDest}\\%TIMESTAMP%\\${psFolder}'); New-Item -ItemType Directory -Force -Path $dst | Out-Null; Copy-Item -LiteralPath (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue"`
+                ].join('\n');
+            }).join('\n\n');
+
+            const targetListEcho = targets.map((t, idx) => `echo [INFO] Target ${idx + 1}: ${t.src}`).join('\n');
+
+            const script = `@echo off
+chcp 65001 >nul
+color 07
+setlocal enabledelayedexpansion
+cd /d "%~dp0"
+title BedrockSafeKeep - Minecraft Bedrock Multi-World Backup
+
+set "PROC_NAME=Minecraft.Windows.exe"
+set "DEST=${dest}"
+set "INTERVAL=${interval}"
+
+echo [INFO] Standby for Minecraft Bedrock Edition...
+echo [INFO] Process: %PROC_NAME%
+${targetListEcho}
+echo [INFO] Interval: %INTERVAL% minutes
+echo [INFO] Destination: %DEST%
+echo.
+echo [INFO] Waiting for Minecraft Bedrock to start...
+
+:WAIT_LOOP
+tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul
+if not errorlevel 1 goto START_RUN
+timeout /t 2 /nobreak >nul
+goto WAIT_LOOP
+
+:START_RUN
+echo.
+echo [INFO] Minecraft Bedrock detected! Starting backup...
+timeout /t 2 /nobreak >nul
+
+:MAIN_LOOP
+tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul
+if errorlevel 1 goto EXIT_SCRIPT
+
+cls
+echo [%DATE% %TIME%] Running multi-world backup (${targets.length} worlds)...
+echo [INFO] Interval: %INTERVAL% minutes (Auto-close when Minecraft exits)
+echo.
+
+if not exist "%DEST%" mkdir "%DEST%"
+
+for /f "usebackq" %%i in (\`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'"\`) do set "TIMESTAMP=%%i"
+
+${copyLines}
+
+powershell -NoProfile -Command "$base = [Environment]::ExpandEnvironmentVariables('${psDest}'); if (Test-Path -LiteralPath $base) { $backups = Get-ChildItem -LiteralPath $base -Directory | Sort-Object Name; if ($backups.Count -gt 3) { $backups[0..($backups.Count - 4)] | Remove-Item -Recurse -Force } }"
+
+echo.
+echo Backup completed for all ${targets.length} worlds. (Keeping latest 3 generations)
+
+set /a "SEC=%INTERVAL% * 60"
+set /a "CHECK_COUNT=0"
+
+:CHECK_WAIT
+if !CHECK_COUNT! geq !SEC! goto MAIN_LOOP
+timeout /t 1 /nobreak >nul
+
+tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul
+if errorlevel 1 goto EXIT_SCRIPT
+
+set /a "CHECK_COUNT+=1"
+goto CHECK_WAIT
+
+:EXIT_SCRIPT
+echo.
+echo [INFO] Minecraft Bedrock closed. Exiting...
+timeout /t 2 /nobreak >nul
+exit`;
+
+            document.getElementById('output').value = script;
+        }
+
+        function copyCode() {
+            const codeText = document.getElementById('output').value;
+            copyText(codeText, 'コードをコピーしました！');
+        }
+
+        function downloadFile() {
+            let script = document.getElementById('output').value;
+            if (!script) {
+                generateScript();
+                script = document.getElementById('output').value;
+            }
+            const crlfScript = script.replace(/\r?\n/g, '\r\n');
+            const blob = new Blob([crlfScript], { type: 'application/octet-stream' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'backup_bedrock.bat';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 200);
+        }
+
+        window.onload = function() {
+            renumberPlaceholders();
+            generateScript();
+        };
+    </script>
+</body>
+</html>
