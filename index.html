@@ -36,14 +36,18 @@
         }
 
         small { color: #b8afa6; display: block; margin-top: 4px; font-size: 0.85rem; }
-        textarea { width: 100%; height: 130px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
+        textarea { width: 100%; height: 150px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
         .btn-container { display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap; }
         button { background: #6b8268; color: white; border: none; padding: 8px 14px; font-size: 0.9rem; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
         button:hover { background: #5a6f57; }
         .btn-blue { background: #6a7c91; }
         .btn-blue:hover { background: #58697d; }
+        .btn-mini { background: #b87a56; color: #fff; padding: 4px 10px; font-size: 0.8rem; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+        .btn-mini:hover { background: #9e6544; }
         
         .preview-box { background: #272524; padding: 6px 10px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #d1c9bd; margin-top: 6px; border: 1px dashed #5c5450; word-break: break-all; }
+        .path-copy-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #272524; padding: 6px 8px; border-radius: 4px; margin: 6px 0; border: 1px solid #5c5450; }
+        .path-copy-text { font-family: monospace; font-size: 0.78rem; color: #9cb8d9; overflow-x: auto; white-space: nowrap; }
         
         /* モーダル用スタイル */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 100; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; }
@@ -55,7 +59,9 @@
         .modal-body h4:first-child { margin-top: 0; }
         .modal-body ul { padding-left: 20px; margin: 0 0 10px 0; color: #d1c9bd; font-size: 0.85rem; line-height: 1.5; }
         .modal-body li { margin-bottom: 6px; }
-        .step-box { background: #3b3735; padding: 8px 10px; border-radius: 4px; margin-top: 6px; border-left: 3px solid #b87a56; }
+        .step-box { background: #3b3735; padding: 10px 12px; border-radius: 4px; margin-top: 8px; border-left: 3px solid #b87a56; font-size: 0.85rem; color: #e8e2dc; }
+        .step-box ol { margin: 6px 0 0 0; padding-left: 20px; }
+        .step-box li { margin-bottom: 6px; }
         
         /* 折りたたみ用スタイル */
         details { background: #3b3735; padding: 8px 10px; border-radius: 4px; margin-top: 6px; border-left: 3px solid #6a7c91; }
@@ -87,7 +93,7 @@
                 <h4>📌 1. 使い方</h4>
                 <ul>
                     <li><strong>基本の手順：</strong> マイクラ統合版を始める前に、作成したバッチファイルを起動します。<strong>統合版（<code>Minecraft.Windows.exe</code>）が起動すると自動でバックアップが始まり、ゲームを終了するとバッチファイルも自動で閉じます</strong>。</li>
-                    <li><strong>ワールドフォルダの見つけ方：</strong> 統合版のワールドフォルダは <code>minecraftWorlds</code> 内にランダムな英数字名で保存されます。対象ワールドのフォルダを開き、アドレスバーからパスをコピーして貼り付けてください。</li>
+                    <li><strong>ワールドフォルダの指定：</strong> <code>minecraftWorlds</code> 内の対象フォルダを「Shift + 右クリック」＞「パスのコピー」でコピーし、①の入力欄に貼り付けてください（前後の引用符 <code>"</code> は自動で取り除かれます）。</li>
                     <li><strong>セキュリティ警告が出たら：</strong> ファイルを右クリックして<strong>「プロパティ」</strong>を開き、セキュリティの<strong>「許可する（またはブロックの解除）」</strong>にチェックを入れて<strong>「OK」</strong>を押してください。</li>
                 </ul>
 
@@ -130,12 +136,27 @@
 
     <div class="form-group">
         <label for="worldPath">① バックアップするワールドフォルダのパス（貼り付け）：</label>
-        <input type="text" id="worldPath" placeholder="例: %localappdata%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\minecraftWorlds\AbCdEfGh123=" oninput="generateScript()">
+        <input type="text" id="worldPath" placeholder="ここに「パスのコピー」した内容を貼り付け（Ctrl + V）" oninput="generateScript()">
+        
         <div class="step-box">
-            <small style="color: #f0eae1;"><strong>💡 ワールドフォルダパスのコピー方法：</strong><br>
-1. エクスプローラーで <code>minecraftWorlds</code> フォルダを開く<br>
-2. バックアップしたいワールドのフォルダを開く（中身に <code>level.dat</code> や <code>db</code> があるフォルダ）<br>
-3. 上部の<strong>アドレスバー</strong>をクリック ＞ <strong>「アドレスをテキストとしてコピー」</strong>して上の欄に貼り付け</small>
+            <strong>💡 誰でもたどり着ける！ワールドパスのコピー手順（3ステップ）</strong>
+            <ol>
+                <li>
+                    <strong>下のパスをコピーして、キーボードの <code>Win + R</code> を押し、貼り付けて <code>Enter</code> を押す：</strong>
+                    <div class="path-copy-bar">
+                        <span class="path-copy-text" id="baseWorldsPath">%localappdata%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\minecraftWorlds</span>
+                        <button type="button" class="btn-mini" onclick="copyBasePath()">📋 コピー</button>
+                    </div>
+                </li>
+                <li>
+                    <strong>バックアップしたいワールドのフォルダを見つける：</strong><br>
+                    一覧の「更新日時」をクリックすると、<strong>直前に遊んだワールド</strong>が一番上に来ます。（迷ったらフォルダ内の <code>levelname.txt</code> を開くとワールド名を確認できます）
+                </li>
+                <li>
+                    <strong>そのフォルダを「Shift + 右クリック」＞「パスのコピー」をして上の欄に貼り付け：</strong><br>
+                    ※ フォルダの中を開かず、<strong>フォルダそのもの</strong>を右クリックしてコピーしてください。
+                </li>
+            </ol>
         </div>
     </div>
 
@@ -178,6 +199,19 @@
             }
         }
 
+        function copyBasePath() {
+            const pathText = document.getElementById('baseWorldsPath').textContent;
+            navigator.clipboard.writeText(pathText).then(() => {
+                alert('フォルダを開く用のパスをコピーしました！\nキーボードの「Windowsキー + R」を押して貼り付けてください。');
+            }).catch(() => {
+                prompt('以下のパスをコピーして「Win + R」に貼り付けてください：', pathText);
+            });
+        }
+
+        function cleanPathInput(str) {
+            return str.trim().replace(/^"+|"+$/g, '').replace(/[\\/]+$/, '');
+        }
+
         function getFolderName(pathStr) {
             const cleaned = pathStr.replace(/[\\/]+$/, '');
             const parts = cleaned.split(/[\\/]/);
@@ -190,21 +224,18 @@
         }
 
         function generateScript() {
-            let source = document.getElementById('worldPath').value.trim();
+            let source = cleanPathInput(document.getElementById('worldPath').value);
             if (!source) {
                 source = '%localappdata%\\Packages\\Microsoft.MinecraftUWP_8wekyb3d8bbwe\\LocalState\\games\\com.mojang\\minecraftWorlds\\WorldFolderId';
             }
 
-            let dest = document.getElementById('dest').value.trim();
+            let dest = cleanPathInput(document.getElementById('dest').value);
             if (!dest) {
                 dest = '%USERPROFILE%\\Desktop\\MinecraftBedrockBackup';
             }
 
             const intervalVal = parseInt(document.getElementById('interval').value, 10);
             const interval = Number.isFinite(intervalVal) && intervalVal >= 1 ? intervalVal : 30;
-
-            if (source.endsWith('\\')) source = source.slice(0, -1);
-            if (dest.endsWith('\\')) dest = dest.slice(0, -1);
 
             const worldFolderName = getFolderName(source);
             const psSource = escapeForPsSingleQuote(source);
@@ -259,14 +290,14 @@ echo.
 
 if not exist "%DEST%" mkdir "%DEST%"
 
-for /f "usebackq" %%i in (\`powershell -Command "Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'"\`) do set "TIMESTAMP=%%i"
+for /f "usebackq" %%i in (\`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'"\`) do set "TIMESTAMP=%%i"
 
 set "TARGET_DIR=%DEST%\\%TIMESTAMP%\\%WORLD_FOLDER%"
 mkdir "%TARGET_DIR%" >nul 2>&1
 
-powershell -NoProfile -Command "Copy-Item -LiteralPath (Join-Path '${psSource}' '*') -Destination '${psDest}\\%TIMESTAMP%\\%WORLD_FOLDER%' -Recurse -Force -ErrorAction SilentlyContinue"
+powershell -NoProfile -Command "$src = [Environment]::ExpandEnvironmentVariables('${psSource}'); $dst = [Environment]::ExpandEnvironmentVariables('${psDest}\\%TIMESTAMP%\\%WORLD_FOLDER%'); Copy-Item -LiteralPath (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue"
 
-powershell -NoProfile -Command "$backups = Get-ChildItem -LiteralPath '${psDest}' -Directory | Sort-Object CreationTime; if ($backups.Count -gt 3) { $backups[0..($backups.Count - 4)] | Remove-Item -Recurse -Force }"
+powershell -NoProfile -Command "$base = [Environment]::ExpandEnvironmentVariables('${psDest}'); if (Test-Path -LiteralPath $base) { $backups = Get-ChildItem -LiteralPath $base -Directory | Sort-Object Name; if ($backups.Count -gt 3) { $backups[0..($backups.Count - 4)] | Remove-Item -Recurse -Force } }"
 
 echo Backup completed. (Keeping latest 3 generations)
 
@@ -307,7 +338,8 @@ goto CHECK_WAIT`;
             let script = document.getElementById('output').value;
             script = script.replace(/\n/g, '\r\n');
 
-            const blob = new Blob([script], { type: 'text/plain;charset=utf-8' });
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, script], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
