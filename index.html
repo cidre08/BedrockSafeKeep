@@ -42,12 +42,12 @@
         button:hover { background: #5a6f57; }
         .btn-blue { background: #6a7c91; }
         .btn-blue:hover { background: #58697d; }
-        .btn-mini { background: #b87a56; color: #fff; padding: 4px 10px; font-size: 0.8rem; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+        .btn-mini { background: #b87a56; color: #fff; padding: 4px 10px; font-size: 0.8rem; border-radius: 4px; margin-left: 6px; vertical-align: middle; flex-shrink: 0; }
         .btn-mini:hover { background: #9e6544; }
         
         .preview-box { background: #272524; padding: 6px 10px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #d1c9bd; margin-top: 6px; border: 1px dashed #5c5450; word-break: break-all; }
         .path-copy-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #272524; padding: 6px 8px; border-radius: 4px; margin: 6px 0; border: 1px solid #5c5450; }
-        .path-copy-text { font-family: monospace; font-size: 0.78rem; color: #9cb8d9; overflow-x: auto; white-space: nowrap; }
+        .path-copy-text { font-family: monospace; font-size: 0.82rem; color: #9cb8d9; overflow-x: auto; white-space: nowrap; }
         
         /* モーダル用スタイル */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 100; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; }
@@ -144,9 +144,10 @@
                 <li>
                     <strong>下のパスをコピーして、キーボードの <code>Win + R</code> を押し、貼り付けて <code>Enter</code> を押す：</strong>
                     <div class="path-copy-bar">
-                        <span class="path-copy-text" id="baseWorldsPath">%localappdata%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\minecraftWorlds</span>
+                        <span class="path-copy-text" id="baseWorldsPath">%appdata%\Minecraft Bedrock\Users</span>
                         <button type="button" class="btn-mini" onclick="copyBasePath()">📋 コピー</button>
                     </div>
+                    <small style="color: #d1c9bd;">※ 開いたフォルダ内のアカウントフォルダ ＞ <code>games\com.mojang\minecraftWorlds</code> に進みます。見つからない場合はエクスプローラー右上の検索窓で <code>minecraftWorlds</code> を検索してください。</small>
                 </li>
                 <li>
                     <strong>バックアップしたいワールドのフォルダを見つける：</strong><br>
@@ -171,186 +172,3 @@
         <input type="number" id="interval" value="30" min="1" oninput="generateScript()">
         <small>※ 例: 30分おきなら 30</small>
     </div>
-
-    <div class="preview-box" style="margin-bottom: 15px;">
-        監視するパス: <span id="pathPreview" style="color: #9cb8d9; font-weight: bold;"></span>
-    </div>
-
-    <div class="btn-container">
-        <button class="btn-blue" onclick="downloadFile()" style="flex: 1;">💾 batファイルとしてダウンロード</button>
-        <button onclick="copyCode()" style="flex: 1;">📋 コードをコピー</button>
-    </div>
-
-    <div class="form-group" style="margin-top: 15px;">
-        <label for="output">生成されたコード内容（確認用）：</label>
-        <textarea id="output" readonly></textarea>
-    </div>
-
-    <script>
-        function openModal() {
-            document.getElementById('helpModal').style.display = 'flex';
-        }
-        function closeModal() {
-            document.getElementById('helpModal').style.display = 'none';
-        }
-        function outsideClose(event) {
-            if (event.target === document.getElementById('helpModal')) {
-                closeModal();
-            }
-        }
-
-        function copyBasePath() {
-            const pathText = document.getElementById('baseWorldsPath').textContent;
-            navigator.clipboard.writeText(pathText).then(() => {
-                alert('フォルダを開く用のパスをコピーしました！\nキーボードの「Windowsキー + R」を押して貼り付けてください。');
-            }).catch(() => {
-                prompt('以下のパスをコピーして「Win + R」に貼り付けてください：', pathText);
-            });
-        }
-
-        function cleanPathInput(str) {
-            return str.trim().replace(/^"+|"+$/g, '').replace(/[\\/]+$/, '');
-        }
-
-        function getFolderName(pathStr) {
-            const cleaned = pathStr.replace(/[\\/]+$/, '');
-            const parts = cleaned.split(/[\\/]/);
-            const last = parts[parts.length - 1];
-            return last || 'BedrockWorld';
-        }
-
-        function escapeForPsSingleQuote(str) {
-            return str.replace(/'/g, "''");
-        }
-
-        function generateScript() {
-            let source = cleanPathInput(document.getElementById('worldPath').value);
-            if (!source) {
-                source = '%localappdata%\\Packages\\Microsoft.MinecraftUWP_8wekyb3d8bbwe\\LocalState\\games\\com.mojang\\minecraftWorlds\\WorldFolderId';
-            }
-
-            let dest = cleanPathInput(document.getElementById('dest').value);
-            if (!dest) {
-                dest = '%USERPROFILE%\\Desktop\\MinecraftBedrockBackup';
-            }
-
-            const intervalVal = parseInt(document.getElementById('interval').value, 10);
-            const interval = Number.isFinite(intervalVal) && intervalVal >= 1 ? intervalVal : 30;
-
-            const worldFolderName = getFolderName(source);
-            const psSource = escapeForPsSingleQuote(source);
-            const psDest = escapeForPsSingleQuote(dest);
-
-            document.getElementById('pathPreview').textContent = source;
-
-            const script = `@echo off
-chcp 65001 >nul
-color 07
-setlocal enabledelayedexpansion
-title BedrockSafeKeep - Minecraft Bedrock Backup
-
-set "PROC_NAME=Minecraft.Windows.exe"
-set "SOURCE=${source}"
-set "DEST=${dest}"
-set "INTERVAL=${interval}"
-set "WORLD_FOLDER=${worldFolderName}"
-
-echo [INFO] Standby for Minecraft Bedrock Edition...
-echo [INFO] Process: %PROC_NAME%
-echo [INFO] Target Path: %SOURCE%
-echo [INFO] Interval: %INTERVAL% minutes
-echo.
-echo [INFO] Waiting for Minecraft Bedrock to start...
-
-:WAIT_LOOP
-tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul
-if not errorlevel 1 goto START_RUN
-timeout /t 2 /nobreak >nul
-goto WAIT_LOOP
-
-:START_RUN
-echo.
-echo [INFO] Minecraft Bedrock detected! Starting backup...
-timeout /t 2 /nobreak >nul
-
-:MAIN_LOOP
-tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul
-if errorlevel 1 (
-    echo.
-    echo [INFO] Minecraft Bedrock closed. Exiting...
-    timeout /t 3 /nobreak >nul
-    exit
-)
-
-cls
-echo [%DATE% %TIME%] Running backup...
-echo [INFO] Target Path: %SOURCE%
-echo [INFO] Interval: %INTERVAL% minutes (Auto-close when Minecraft exits)
-echo.
-
-if not exist "%DEST%" mkdir "%DEST%"
-
-for /f "usebackq" %%i in (\`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'"\`) do set "TIMESTAMP=%%i"
-
-set "TARGET_DIR=%DEST%\\%TIMESTAMP%\\%WORLD_FOLDER%"
-mkdir "%TARGET_DIR%" >nul 2>&1
-
-powershell -NoProfile -Command "$src = [Environment]::ExpandEnvironmentVariables('${psSource}'); $dst = [Environment]::ExpandEnvironmentVariables('${psDest}\\%TIMESTAMP%\\%WORLD_FOLDER%'); Copy-Item -LiteralPath (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue"
-
-powershell -NoProfile -Command "$base = [Environment]::ExpandEnvironmentVariables('${psDest}'); if (Test-Path -LiteralPath $base) { $backups = Get-ChildItem -LiteralPath $base -Directory | Sort-Object Name; if ($backups.Count -gt 3) { $backups[0..($backups.Count - 4)] | Remove-Item -Recurse -Force } }"
-
-echo Backup completed. (Keeping latest 3 generations)
-
-set /a "SEC=%INTERVAL% * 60"
-set /a "CHECK_COUNT=0"
-
-:CHECK_WAIT
-if !CHECK_COUNT! geq !SEC! goto MAIN_LOOP
-timeout /t 1 /nobreak >nul
-
-tasklist /fi "imagename eq %PROC_NAME%" 2>nul | find /i "%PROC_NAME%" >nul
-if errorlevel 1 (
-    echo.
-    echo [INFO] Minecraft Bedrock closed. Exiting...
-    timeout /t 2 /nobreak >nul
-    exit
-)
-
-set /a "CHECK_COUNT+=1"
-goto CHECK_WAIT`;
-
-            document.getElementById('output').value = script;
-        }
-
-        function copyCode() {
-            const output = document.getElementById('output');
-            navigator.clipboard.writeText(output.value).then(() => {
-                alert('コードをコピーしました！');
-            }).catch(() => {
-                output.select();
-                document.execCommand('copy');
-                alert('コードをコピーしました！');
-            });
-        }
-
-        function downloadFile() {
-            generateScript();
-            let script = document.getElementById('output').value;
-            script = script.replace(/\n/g, '\r\n');
-
-            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
-            const blob = new Blob([bom, script], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'backup_bedrock.bat';
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        window.onload = function() {
-            generateScript();
-        };
-    </script>
-</body>
-</html>
