@@ -18,7 +18,7 @@
 
         p { margin: 8px 0; color: #d1c9bd; font-size: 0.95rem; }
         .form-group { margin-bottom: 16px; }
-        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 0.95rem; color: #f0eae1; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.95rem; color: #f0eae1; }
         
         input[type="text"], input[type="number"] { 
             width: 100%; 
@@ -35,8 +35,16 @@
             border-color: #e09f8c; 
         }
 
+        /* 複数ワールド入力行 */
+        .world-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .world-row input[type="text"] { flex: 1; }
+        .btn-remove { background: #7a4b47; color: #fff; border: none; padding: 9px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; flex-shrink: 0; }
+        .btn-remove:hover { background: #633b38; }
+        .btn-add { background: #5c5450; color: #f0eae1; border: 1px dashed #9c8f88; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; margin-top: 2px; }
+        .btn-add:hover { background: #6e645f; }
+
         small { color: #b8afa6; display: block; margin-top: 4px; font-size: 0.85rem; }
-        textarea { width: 100%; height: 150px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
+        textarea { width: 100%; height: 160px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
         .btn-container { display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap; }
         button { background: #6b8268; color: white; border: none; padding: 8px 14px; font-size: 0.9rem; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
         button:hover { background: #5a6f57; }
@@ -45,7 +53,8 @@
         .btn-copy { background: #b87a56; color: #fff; padding: 6px 12px; font-size: 0.82rem; border-radius: 4px; flex-shrink: 0; }
         .btn-copy:hover { background: #9e6544; }
         
-        .preview-box { background: #272524; padding: 6px 10px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #d1c9bd; margin-top: 6px; border: 1px dashed #5c5450; word-break: break-all; }
+        .preview-box { background: #272524; padding: 8px 10px; border-radius: 4px; font-family: monospace; font-size: 0.82rem; color: #d1c9bd; margin-top: 6px; border: 1px dashed #5c5450; word-break: break-all; }
+        .preview-list { margin: 4px 0 0 0; padding-left: 18px; color: #9cb8d9; font-weight: bold; }
         .path-copy-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #272524; padding: 6px 8px; border-radius: 4px; margin: 6px 0; border: 1px solid #5c5450; }
         .path-copy-text { font-family: monospace; font-size: 0.82rem; color: #9cb8d9; overflow-x: auto; white-space: nowrap; }
         
@@ -59,7 +68,7 @@
         .modal-body h4:first-child { margin-top: 0; }
         .modal-body ul { padding-left: 20px; margin: 0 0 10px 0; color: #d1c9bd; font-size: 0.85rem; line-height: 1.5; }
         .modal-body li { margin-bottom: 6px; }
-        .step-box { background: #3b3735; padding: 10px 12px; border-radius: 4px; margin-top: 8px; border-left: 3px solid #b87a56; font-size: 0.85rem; color: #e8e2dc; }
+        .step-box { background: #3b3735; padding: 10px 12px; border-radius: 4px; margin-top: 10px; border-left: 3px solid #b87a56; font-size: 0.85rem; color: #e8e2dc; }
         .step-box ol { margin: 6px 0 0 0; padding-left: 20px; }
         .step-box li { margin-bottom: 8px; }
         
@@ -79,28 +88,28 @@
         <button type="button" class="help-btn" onclick="openModal()">📖 使い方と仕組み・安全性</button>
     </div>
     
-    <p>最新3世代だけを自動で残す、Windows版マイクラ統合版（Bedrock Edition）向けの専用バックアップファイルを作ります。</p>
+    <p>複数のワールドをまとめて最新3世代だけ自動保存する、Windows版マイクラ統合版（Bedrock Edition）向けの専用バックアップファイルを作ります。</p>
 
     <!-- モーダルウィンドウ -->
     <div id="helpModal" class="modal-overlay" onclick="outsideClose(event)">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>📖 使い方と仕組み・安全性（統合版）</h3>
+                <h3>📖 使い方と仕組み・安全性（統合版・複数ワールド対応）</h3>
                 <button type="button" onclick="closeModal()" style="background: transparent; color: #b8afa6; border: none; font-size: 1.2rem; cursor: pointer; padding: 0 4px;">✕</button>
             </div>
             <div class="modal-body">
                 
                 <h4>📌 1. 使い方</h4>
                 <ul>
-                    <li><strong>基本の手順：</strong> マイクラ統合版を始める前に、作成したバッチファイルを起動します。<strong>統合版（<code>Minecraft.Windows.exe</code>）が起動すると自動でバックアップが始まり、ゲームを終了するとバッチファイルも自動で閉じます</strong>。</li>
-                    <li><strong>ワールドフォルダの指定：</strong> <code>minecraftWorlds</code> 内の対象フォルダを「Shift + 右クリック」＞「パスのコピー」でコピーし、①の入力欄に貼り付けてください（前後の引用符 <code>"</code> は自動で取り除かれます）。</li>
+                    <li><strong>基本の手順：</strong> マイクラ統合版を始める前に、作成したバッチファイルを起動します。<strong>統合版（<code>Minecraft.Windows.exe</code>）が起動すると登録した全ワールドの自動バックアップが始まり、ゲームを終了するとバッチファイルも自動で閉じます</strong>。</li>
+                    <li><strong>複数ワールドの指定：</strong> 「➕ ワールドを追加する」ボタンで入力欄を増やし、保存したいワールドのパスをそれぞれ貼り付けてください（前後の引用符 <code>"</code> は自動で取り除かれます）。</li>
                     <li><strong>セキュリティ警告が出たら：</strong> ファイルを右クリックして<strong>「プロパティ」</strong>を開き、セキュリティの<strong>「許可する（またはブロックの解除）」</strong>にチェックを入れて<strong>「OK」</strong>を押してください。</li>
                 </ul>
 
                 <h4>⚙️ 2. ツールの仕組み</h4>
                 <ul>
                     <li><strong>自動起動・終了機能：</strong> <code>Minecraft.Windows.exe</code> の起動状態を監視し、起動待ち・定期バックアップ・終了時の自動クローズを行います。</li>
-                    <li><strong>バックアップの動作：</strong> 指定した時間おきに別フォルダへコピーを作成し、常に最新3世代のみを保持します。</li>
+                    <li><strong>バックアップの動作：</strong> 指定した時間おきに日時フォルダを作成し、その中に登録した各ワールドをまとめてコピーします。常に最新3世代のみを保持します。</li>
                 </ul>
 
                 <h4>🛡️ 3. 安全性とPC・統合版への影響</h4>
@@ -116,7 +125,7 @@
                     <ul>
                         <li><strong>1. マイクラ統合版を完全に終了する：</strong> ゲームを閉じてから作業します。</li>
                         <li><strong>2. 元データを安全な場所に退避させる：</strong> 元のワールドフォルダはすぐ消さず、別の場所へコピーまたは移動して退避させます。</li>
-                        <li><strong>3. バックアップからワールドフォルダを取り出す：</strong> 保存先フォルダを開き、<strong>直前の時刻フォルダ</strong>の中にあるワールドフォルダを丸ごとコピーします。</li>
+                        <li><strong>3. バックアップからワールドフォルダを取り出す：</strong> 保存先フォルダを開き、<strong>直前の時刻フォルダ</strong>の中にある対象ワールドフォルダを丸ごとコピーします。</li>
                         <li><strong>4. 元の <code>minecraftWorlds</code> に戻す：</strong> コピーしたフォルダを元の場所へ貼り付けて上書きします（必要なら元のフォルダを退避後に差し替えます）。</li>
                         <li><strong>5. ゲームを起動する：</strong> 統合版を起動してワールドの状態を確認します。</li>
                     </ul>
@@ -135,8 +144,17 @@
     </div>
 
     <div class="form-group">
-        <label for="worldPath">① バックアップするワールドフォルダのパス（貼り付け）：</label>
-        <input type="text" id="worldPath" placeholder="ここに「パスのコピー」した内容を貼り付け（Ctrl + V）" oninput="generateScript()">
+        <label>① バックアップするワールドフォルダのパス（複数指定可）：</label>
+        <div id="worldList">
+            <div class="world-row">
+                <input type="text" class="world-path-input" placeholder="ワールド1のパスを貼り付け（Ctrl + V）" oninput="generateScript()">
+            </div>
+            <div class="world-row">
+                <input type="text" class="world-path-input" placeholder="ワールド2のパスを貼り付け（空欄ならスキップ）" oninput="generateScript()">
+                <button type="button" class="btn-remove" onclick="removeWorldRow(this)" title="削除">✕</button>
+            </div>
+        </div>
+        <button type="button" class="btn-add" onclick="addWorldRow()">➕ ワールドを追加する</button>
         
         <div class="step-box">
             <strong>💡 ワールドパスの取り方（4ステップ）</strong>
@@ -157,7 +175,7 @@
                 </li>
                 <li>
                     <strong>ワールドフォルダを「Shift + 右クリック」＞「パスのコピー」</strong><br>
-                    ※ フォルダを開かず、そのまま上の欄に貼り付け（<code>Ctrl + V</code>）してください（直前に遊んだワールドは「更新日時」で見つけやすくなります）。
+                    ※ フォルダを開かず、上の欄に貼り付け（<code>Ctrl + V</code>）してください（どちらのワールドか迷ったら、フォルダ内の <code>levelname.txt</code> を開くとワールド名を確認できます）。
                 </li>
             </ol>
         </div>
@@ -166,7 +184,7 @@
     <div class="form-group">
         <label for="dest">② 保存先のフォルダ場所：</label>
         <input type="text" id="dest" value="%USERPROFILE%\Desktop\MinecraftBedrockBackup" oninput="generateScript()">
-        <small>※ デスクトップに統合版用の専用フォルダが自動作成されます</small>
+        <small>※ デスクトップに専用フォルダが作られ、日時フォルダの中に各ワールドが保存されます</small>
     </div>
 
     <div class="form-group">
@@ -176,7 +194,8 @@
     </div>
 
     <div class="preview-box" style="margin-bottom: 15px;">
-        監視するパス: <span id="pathPreview" style="color: #9cb8d9; font-weight: bold;"></span>
+        監視するワールド（<span id="worldCount">0</span>件）:
+        <ul class="preview-list" id="pathPreviewList"></ul>
     </div>
 
     <div class="btn-container">
@@ -200,6 +219,30 @@
             if (event.target === document.getElementById('helpModal')) {
                 closeModal();
             }
+        }
+
+        function addWorldRow() {
+            const list = document.getElementById('worldList');
+            const count = list.querySelectorAll('.world-row').length + 1;
+            const row = document.createElement('div');
+            row.className = 'world-row';
+            row.innerHTML = `
+                <input type="text" class="world-path-input" placeholder="ワールド${count}のパスを貼り付け（Ctrl + V）" oninput="generateScript()">
+                <button type="button" class="btn-remove" onclick="removeWorldRow(this)" title="削除">✕</button>
+            `;
+            list.appendChild(row);
+            generateScript();
+        }
+
+        function removeWorldRow(btn) {
+            const list = document.getElementById('worldList');
+            const rows = list.querySelectorAll('.world-row');
+            if (rows.length <= 1) {
+                rows[0].querySelector('input').value = '';
+            } else {
+                btn.parentElement.remove();
+            }
+            generateScript();
         }
 
         function fallbackCopyText(text) {
@@ -269,10 +312,21 @@
         }
 
         function generateScript() {
-            let source = cleanPathInput(document.getElementById('worldPath').value);
-            if (!source) {
-                source = '%appdata%\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang\\minecraftWorlds\\WorldFolderId';
-            }
+            const inputs = document.querySelectorAll('.world-path-input');
+            const rawPaths = [];
+            inputs.forEach(input => {
+                const cleaned = cleanPathInput(input.value);
+                if (cleaned) {
+                    rawPaths.push(cleaned);
+                }
+            });
+
+            const effectivePaths = rawPaths.length > 0
+                ? rawPaths
+                : [
+                    '%appdata%\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang\\minecraftWorlds\\WorldFolder1',
+                    '%appdata%\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang\\minecraftWorlds\\WorldFolder2'
+                ];
 
             let dest = cleanPathInput(document.getElementById('dest').value);
             if (!dest) {
@@ -282,27 +336,61 @@
             const intervalVal = parseInt(document.getElementById('interval').value, 10);
             const interval = Number.isFinite(intervalVal) && intervalVal >= 1 ? intervalVal : 30;
 
-            const worldFolderName = getFolderName(source);
-            const psSource = escapeForPsSingleQuote(source);
+            // プレビュー更新
+            const previewList = document.getElementById('pathPreviewList');
+            previewList.innerHTML = '';
+            document.getElementById('worldCount').textContent = rawPaths.length;
+
+            if (rawPaths.length === 0) {
+                const li = document.createElement('li');
+                li.style.color = '#b8afa6';
+                li.style.fontWeight = 'normal';
+                li.textContent = '（未入力：サンプルパスでコードを生成中）';
+                previewList.appendChild(li);
+            } else {
+                rawPaths.forEach(p => {
+                    const li = document.createElement('li');
+                    li.textContent = p;
+                    previewList.appendChild(li);
+                });
+            }
+
+            // フォルダ名重複対策を行いながらコピー処理を生成
+            const usedNames = new Map();
+            const targets = effectivePaths.map(src => {
+                const baseName = getFolderName(src);
+                const count = (usedNames.get(baseName) || 0) + 1;
+                usedNames.set(baseName, count);
+                const uniqueFolderName = count === 1 ? baseName : `${baseName}_${count}`;
+                return { src, folderName: uniqueFolderName };
+            });
+
             const psDest = escapeForPsSingleQuote(dest);
 
-            document.getElementById('pathPreview').textContent = source;
+            const copyLines = targets.map((t, idx) => {
+                const psSrc = escapeForPsSingleQuote(t.src);
+                const psFolder = escapeForPsSingleQuote(t.folderName);
+                return [
+                    `echo [INFO] Copying (${idx + 1}/${targets.length}): ${t.src}`,
+                    `powershell -NoProfile -Command "$src = [Environment]::ExpandEnvironmentVariables('${psSrc}'); $dst = [Environment]::ExpandEnvironmentVariables('${psDest}\\%TIMESTAMP%\\${psFolder}'); New-Item -ItemType Directory -Force -Path $dst | Out-Null; Copy-Item -LiteralPath (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue"`
+                ].join('\n');
+            }).join('\n\n');
+
+            const targetListEcho = targets.map((t, idx) => `echo [INFO] Target ${idx + 1}: ${t.src}`).join('\n');
 
             const script = `@echo off
 chcp 65001 >nul
 color 07
 setlocal enabledelayedexpansion
-title BedrockSafeKeep - Minecraft Bedrock Backup
+title BedrockSafeKeep - Minecraft Bedrock Multi-World Backup
 
 set "PROC_NAME=Minecraft.Windows.exe"
-set "SOURCE=${source}"
 set "DEST=${dest}"
 set "INTERVAL=${interval}"
-set "WORLD_FOLDER=${worldFolderName}"
 
 echo [INFO] Standby for Minecraft Bedrock Edition...
 echo [INFO] Process: %PROC_NAME%
-echo [INFO] Target Path: %SOURCE%
+${targetListEcho}
 echo [INFO] Interval: %INTERVAL% minutes
 echo.
 echo [INFO] Waiting for Minecraft Bedrock to start...
@@ -328,8 +416,7 @@ if errorlevel 1 (
 )
 
 cls
-echo [%DATE% %TIME%] Running backup...
-echo [INFO] Target Path: %SOURCE%
+echo [%DATE% %TIME%] Running multi-world backup (${targets.length} worlds)...
 echo [INFO] Interval: %INTERVAL% minutes (Auto-close when Minecraft exits)
 echo.
 
@@ -337,14 +424,12 @@ if not exist "%DEST%" mkdir "%DEST%"
 
 for /f "usebackq" %%i in (\`powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'"\`) do set "TIMESTAMP=%%i"
 
-set "TARGET_DIR=%DEST%\\%TIMESTAMP%\\%WORLD_FOLDER%"
-mkdir "%TARGET_DIR%" >nul 2>&1
-
-powershell -NoProfile -Command "$src = [Environment]::ExpandEnvironmentVariables('${psSource}'); $dst = [Environment]::ExpandEnvironmentVariables('${psDest}\\%TIMESTAMP%\\%WORLD_FOLDER%'); Copy-Item -LiteralPath (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue"
+${copyLines}
 
 powershell -NoProfile -Command "$base = [Environment]::ExpandEnvironmentVariables('${psDest}'); if (Test-Path -LiteralPath $base) { $backups = Get-ChildItem -LiteralPath $base -Directory | Sort-Object Name; if ($backups.Count -gt 3) { $backups[0..($backups.Count - 4)] | Remove-Item -Recurse -Force } }"
 
-echo Backup completed. (Keeping latest 3 generations)
+echo.
+echo Backup completed for all ${targets.length} worlds. (Keeping latest 3 generations)
 
 set /a "SEC=%INTERVAL% * 60"
 set /a "CHECK_COUNT=0"
