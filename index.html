@@ -336,7 +336,6 @@
             const intervalVal = parseInt(document.getElementById('interval').value, 10);
             const interval = Number.isFinite(intervalVal) && intervalVal >= 1 ? intervalVal : 30;
 
-            // プレビュー更新
             const previewList = document.getElementById('pathPreviewList');
             previewList.innerHTML = '';
             document.getElementById('worldCount').textContent = rawPaths.length;
@@ -355,7 +354,6 @@
                 });
             }
 
-            // フォルダ名重複対策を行いながらコピー処理を生成
             const usedNames = new Map();
             const targets = effectivePaths.map(src => {
                 const baseName = getFolderName(src);
@@ -460,10 +458,9 @@ goto CHECK_WAIT`;
         function downloadFile() {
             generateScript();
             let script = document.getElementById('output').value;
-            script = script.replace(/\n/g, '\r\n');
+            script = script.replace(/\r?\n/g, '\r\n');
 
-            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
-            const blob = new Blob([bom, script], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([script], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
