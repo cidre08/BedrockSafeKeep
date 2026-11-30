@@ -7,7 +7,7 @@
     <link rel="icon" href="icon.png" type="image/png">
     <style>
         body { font-family: sans-serif; max-width: 650px; margin: 15px auto; padding: 15px; background: #322f2d; color: #e8e2dc; line-height: 1.6; }
-        
+
         /* ヘッダーエリア */
         .header-container { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #5c5450; padding-bottom: 8px; margin-bottom: 12px; gap: 10px; }
         .title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -19,20 +19,20 @@
         p { margin: 8px 0; color: #d1c9bd; font-size: 0.95rem; }
         .form-group { margin-bottom: 16px; }
         label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.95rem; color: #f0eae1; }
-        
-        input[type="text"], input[type="number"] { 
-            width: 100%; 
-            padding: 9px 12px; 
-            box-sizing: border-box; 
-            border: 2px solid #b87a56; 
-            border-radius: 6px; 
-            font-size: 0.95rem; 
-            background: #272524; 
-            color: #e8e2dc; 
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 9px 12px;
+            box-sizing: border-box;
+            border: 2px solid #b87a56;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #272524;
+            color: #e8e2dc;
         }
-        input[type="text"]:focus, input[type="number"]:focus { 
-            outline: none; 
-            border-color: #e09f8c; 
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #e09f8c;
         }
 
         /* 複数ワールド入力行 */
@@ -44,7 +44,7 @@
         .btn-add:hover { background: #6e645f; }
 
         small { color: #b8afa6; display: block; margin-top: 4px; font-size: 0.85rem; }
-        textarea { width: 100%; height: 160px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
+        textarea { width: 100%; height: 170px; font-family: monospace; padding: 8px; box-sizing: border-box; border: 1px solid #5c5450; border-radius: 4px; background: #272524; color: #d1c9bd; font-size: 0.85rem; }
         .btn-container { display: flex; gap: 8px; margin: 15px 0; flex-wrap: wrap; }
         button { background: #6b8268; color: white; border: none; padding: 8px 14px; font-size: 0.9rem; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
         button:hover { background: #5a6f57; }
@@ -52,18 +52,18 @@
         .btn-blue:hover { background: #58697d; }
         .btn-copy { background: #b87a56; color: #fff; padding: 6px 12px; font-size: 0.82rem; border-radius: 4px; flex-shrink: 0; }
         .btn-copy:hover { background: #9e6544; }
-        
+
         .preview-box { background: #272524; padding: 8px 10px; border-radius: 4px; font-family: monospace; font-size: 0.82rem; color: #d1c9bd; margin-top: 6px; border: 1px dashed #5c5450; word-break: break-all; }
         .preview-list { margin: 4px 0 0 0; padding-left: 18px; color: #9cb8d9; font-weight: bold; }
         .path-copy-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #272524; padding: 6px 8px; border-radius: 4px; margin: 6px 0; border: 1px solid #5c5450; }
         .path-copy-text { font-family: monospace; font-size: 0.82rem; color: #9cb8d9; overflow-x: auto; white-space: nowrap; }
-        
+
         /* モーダル用スタイル */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 100; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; }
         .modal-content { background: #272524; border: 1px solid #5c5450; border-radius: 8px; max-width: 550px; width: 100%; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); position: relative; max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #5c5450; padding-bottom: 8px; margin-bottom: 12px; }
         .modal-header h3 { margin: 0; color: #f5f0eb; font-size: 1.1rem; }
-        
+
         .modal-body h4 { color: #f0eae1; margin: 14px 0 6px 0; font-size: 0.92rem; border-bottom: 1px solid #5c5450; padding-bottom: 3px; }
         .modal-body h4:first-child { margin-top: 0; }
         .modal-body ul { padding-left: 20px; margin: 0 0 10px 0; color: #d1c9bd; font-size: 0.85rem; line-height: 1.5; }
@@ -71,8 +71,7 @@
         .step-box { background: #3b3735; padding: 10px 12px; border-radius: 4px; margin-top: 10px; border-left: 3px solid #b87a56; font-size: 0.85rem; color: #e8e2dc; }
         .step-box ol { margin: 6px 0 0 0; padding-left: 20px; }
         .step-box li { margin-bottom: 8px; }
-        
-        /* 折りたたみ用スタイル */
+
         details { background: #3b3735; padding: 8px 10px; border-radius: 4px; margin-top: 6px; border-left: 3px solid #6a7c91; }
         summary { cursor: pointer; color: #f0eae1; font-weight: bold; font-size: 0.88rem; }
         details ul { margin-top: 6px; }
@@ -87,7 +86,7 @@
         </div>
         <button type="button" class="help-btn" onclick="openModal()">📖 使い方と仕組み・安全性</button>
     </div>
-    
+
     <p>複数のワールドをまとめて最新3世代だけ自動保存する、Windows版マイクラ統合版（Bedrock Edition）向けの専用バックアップファイルを作ります。</p>
 
     <!-- モーダルウィンドウ -->
@@ -98,7 +97,6 @@
                 <button type="button" onclick="closeModal()" style="background: transparent; color: #b8afa6; border: none; font-size: 1.2rem; cursor: pointer; padding: 0 4px;">✕</button>
             </div>
             <div class="modal-body">
-                
                 <h4>📌 1. 使い方</h4>
                 <ul>
                     <li><strong>基本の手順：</strong> マイクラ統合版を始める前に、作成したバッチファイルを起動します。<strong>統合版（<code>Minecraft.Windows.exe</code>）が起動すると登録した全ワールドの自動バックアップが始まり、ゲームを終了するとバッチファイルも自動で閉じます</strong>。</li>
@@ -126,7 +124,7 @@
                         <li><strong>1. マイクラ統合版を完全に終了する：</strong> ゲームを閉じてから作業します。</li>
                         <li><strong>2. 元データを安全な場所に退避させる：</strong> 元のワールドフォルダはすぐ消さず、別の場所へコピーまたは移動して退避させます。</li>
                         <li><strong>3. バックアップからワールドフォルダを取り出す：</strong> 保存先フォルダを開き、<strong>直前の時刻フォルダ</strong>の中にある対象ワールドフォルダを丸ごとコピーします。</li>
-                        <li><strong>4. 元の <code>minecraftWorlds</code> に戻す：</strong> コピーしたフォルダを元の場所へ貼り付けて上書きします（必要なら元のフォルダを退避後に差し替えます）。</li>
+                        <li><strong>4. 元の <code>minecraftWorlds</code> に戻す：</strong> コピーしたフォルダを元の場所へ貼り付けて上書きします。</li>
                         <li><strong>5. ゲームを起動する：</strong> 統合版を起動してワールドの状態を確認します。</li>
                     </ul>
                 </details>
@@ -135,7 +133,6 @@
                 <ul>
                     <li>データ破損や消失等のトラブルに備え、ご自身の責任においてご利用ください。</li>
                 </ul>
-
             </div>
             <div style="text-align: right; margin-top: 15px;">
                 <button type="button" onclick="closeModal()" style="background: #6b8268; padding: 6px 16px; font-size: 0.85rem;">閉じる</button>
@@ -155,7 +152,7 @@
             </div>
         </div>
         <button type="button" class="btn-add" onclick="addWorldRow()">➕ ワールドを追加する</button>
-        
+
         <div class="step-box">
             <strong>💡 ワールドパスの取り方（4ステップ）</strong>
             <ol>
@@ -221,66 +218,8 @@
             }
         }
 
-        function addWorldRow() {
-            const list = document.getElementById('worldList');
-            const count = list.querySelectorAll('.world-row').length + 1;
-            const row = document.createElement('div');
-            row.className = 'world-row';
-            row.innerHTML = `
-                <input type="text" class="world-path-input" placeholder="ワールド${count}のパスを貼り付け（Ctrl + V）" oninput="generateScript()">
-                <button type="button" class="btn-remove" onclick="removeWorldRow(this)" title="削除">✕</button>
-            `;
-            list.appendChild(row);
-            generateScript();
-        }
-
-        function removeWorldRow(btn) {
-            const list = document.getElementById('worldList');
-            const rows = list.querySelectorAll('.world-row');
-            if (rows.length <= 1) {
-                rows[0].querySelector('input').value = '';
-            } else {
-                btn.parentElement.remove();
-            }
-            generateScript();
-        }
-
-        function fallbackCopyText(text) {
-            const tempArea = document.createElement('textarea');
-            tempArea.value = text;
-            tempArea.setAttribute('readonly', '');
-            tempArea.style.position = 'fixed';
-            tempArea.style.top = '-9999px';
-            tempArea.style.left = '-9999px';
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            tempArea.setSelectionRange(0, tempArea.value.length);
-
-            let copied = false;
-            try {
-                copied = document.execCommand('copy');
-            } catch (err) {
-                copied = false;
-            }
-            document.body.removeChild(tempArea);
-            return copied;
-        }
-
-        function copyText(text, successMessage) {
-            if (!text) return;
-
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(() => {
-                    alert(successMessage);
-                }).catch(() => {
-                    if (fallbackCopyText(text)) {
-                        alert(successMessage);
-                    } else {
-                        prompt('自動コピーできなかったため、以下をコピー（Ctrl+C）してください：', text);
-                    }
-                });
-            } else {
-                if (fallbackCopyText(text)) {
-                    alert(successMessage);
-                } else {
-                    prompt('自動コピーできなかったため
+        function renumberPlaceholders() {
+            const inputs = document.querySelectorAll('.world-path-input');
+            inputs.forEach((input, index) => {
+                input.placeholder = index === 0
+                    ? 'ワールド1のパスを貼り付け
